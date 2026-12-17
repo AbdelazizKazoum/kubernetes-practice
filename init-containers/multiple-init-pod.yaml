@@ -1,0 +1,32 @@
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: multiple-init-demo
+
+spec:
+  initContainers:
+    - name: first-task
+      image: busybox:1.37
+      command: ["sh", "-c"]
+      args:
+        - |
+          echo "Starting first task..."
+          sleep 15
+          echo "First task completed"
+
+    - name: second-task
+      image: busybox:1.37
+      command: ["sh", "-c"]
+      args:
+        - |
+          echo "Starting second task..."
+          sleep 15
+          echo "Second task completed"
+
+  containers:
+    - name: web-server
+      image: nginx:alpine
+      ports:
+        - containerPort: 80
