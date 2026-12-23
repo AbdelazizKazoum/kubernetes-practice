@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: storage-demo
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: storage-demo
+
+  template:
+    metadata:
+      labels:
+        app: storage-demo
+
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.37
+
+          command: ["sh", "-c"]
+          args:
+            - "while true; do sleep 3600; done"
+
+          volumeMounts:
+            - name: temporary-storage
+              mountPath: /temporary
+
+            - name: persistent-storage
+              mountPath: /persistent
+
+      volumes:
+        - name: temporary-storage
+          emptyDir: {}
+
+        - name: persistent-storage
+          persistentVolumeClaim:
+            claimName: app-storage
