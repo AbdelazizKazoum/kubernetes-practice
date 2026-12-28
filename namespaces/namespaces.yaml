@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+
+metadata:
+  name: lab-dev
+
+---
+apiVersion: v1
+kind: Namespace
+
+metadata:
+  name: lab-prod

@@ -1,0 +1,17 @@
+kubectl run nginx --image=nginx
+
+kubectl wait --for=condition=Ready \
+  pod/nginx\
+  -n lab-dev \
+  --timeout=120s
+
+kubectl config set-context --current --namespace=lab-dev
+
+kubectl config set-context --current --namespace=default
+
+kubectl expose deployment web-app \
+  --port=80 \
+  --target-port=80 \
+  --type=ClusterIP \
+  -n lab-dev
+
