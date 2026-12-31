@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: probe-demo
+  namespace: probe-lab
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: probe-demo
+
+  template:
+    metadata:
+      labels:
+        app: probe-demo
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+
+          ports:
+            - containerPort: 80
+
+          command: ["sh", "-c"]
+
+          args:
+            - |
+              echo "Preparing application..."
+              sleep 20
+
+              echo "Application alive" > /usr/share/nginx/html/live.html
+              echo "Application ready" > /usr/share/nginx/html/ready.html
+
+              exec nginx -g 'daemon off;'
+
+          startupProbe:
+            httpGet:
+              path: /live.html
+              port: 80
+            periodSeconds: 3
+            failureThreshold: 20
+
+          livenessProbe:
+            httpGet:
+              path: /live.html
+              port: 80
+            periodSeconds: 5
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /ready.html
+              port: 80
+            periodSeconds: 3
+            failureThreshold: 2
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
